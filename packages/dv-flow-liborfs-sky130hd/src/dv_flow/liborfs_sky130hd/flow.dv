@@ -14,8 +14,11 @@ package:
   - export: Platform
     desc: sky130hd PDK platform files
     doc: |
-      Emits an orfsOpenRoadPlatform FileSet pointing to the bundled sky130hd
-      platform directory. Use as a dependency for any orfs stage task.
+      Emits an orfsOpenRoadPlatform FileSet pointing to the sky130hd
+      platform directory of the openroad-pdk-sky130 package that ivpm
+      installs from the edapack openroad-bin release (default
+      ${{ env.IVPM_PACKAGES }}/openroad-pdk-sky130/sky130hd). Use as a
+      dependency for any orfs stage task.
 
       Example:
         - name: pdk
@@ -25,10 +28,13 @@ package:
           uses: orfs.Synth
           needs: [pdk, design]
     pytask: dv_flow.liborfs_sky130hd.platform.Platform
-    with: {}
+    with:
+      pdk_dir:
+        type: str
+        value: "${{ env.IVPM_PACKAGES }}/openroad-pdk-sky130"
 
   - export: SramMacro
-    desc: One pre-built OpenRAM SRAM macro (ORFS sky130ram)
+    desc: One pre-built OpenRAM SRAM macro (openroad-pdk-sky130/sky130ram)
     doc: |
       Emits orfsMacro (lef, lib, gds, and a PDN script that powers the
       macro) for orfs.DesignConfig, and the behavioral model as
@@ -47,3 +53,6 @@ package:
       macro:
         type: str
         value: sky130_sram_1rw1r_44x64_8
+      pdk_dir:
+        type: str
+        value: "${{ env.IVPM_PACKAGES }}/openroad-pdk-sky130"

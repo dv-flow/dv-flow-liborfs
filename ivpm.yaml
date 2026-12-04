@@ -7,10 +7,23 @@ package:
     - name: dv-flow-mgr
       url: https://github.com/dv-flow/dv-flow-mgr.git
 
-    - name: OpenROAD-flow-scripts
-      url: https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts.git
-      anonymous: true
+    # PDK platform data comes from the edapack openroad-bin release, one
+    # tarball per PDK beside the binary (the release manifest records the
+    # ORFS commit they were taken from). ivpm strips the archive's top
+    # directory, so these land as $IVPM_PACKAGES/openroad-pdk-<pdk>/...
+    - name: openroad-pdk-nangate45
+      url: https://github.com/EDAPack/openroad-bin
+      src: gh-rls
+      file: openroad-pdk-nangate45.tar.gz
       cache: true
+      prerelease: true
+
+    - name: openroad-pdk-sky130
+      url: https://github.com/EDAPack/openroad-bin
+      src: gh-rls
+      file: openroad-pdk-sky130.tar.gz
+      cache: true
+      prerelease: true
 
     - name: openroad-bin
       url: https://github.com/EDAPack/openroad-bin

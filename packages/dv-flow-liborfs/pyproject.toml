@@ -20,7 +20,3 @@ include-package-data = true
 
 [tool.setuptools.package-data]
 "dv_flow.liborfs" = ["**/flow.dv", "share/**/*"]
-
-[tool.setuptools.cmdclass]
-build_py = "build_orfs_scripts.BuildPy"
-sdist    = "build_orfs_scripts.Sdist"

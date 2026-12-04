@@ -19,8 +19,4 @@ liborfs_nangate45 = "dv_flow.liborfs_nangate45.__ext__"
 include-package-data = true
 
 [tool.setuptools.package-data]
-"dv_flow.liborfs_nangate45" = ["**/flow.dv", "share/**/*"]
-
-[tool.setuptools.cmdclass]
-build_py = "build_platform.BuildPy"
-sdist    = "build_platform.Sdist"
+"dv_flow.liborfs_nangate45" = ["**/flow.dv"]

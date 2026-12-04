@@ -130,8 +130,30 @@ Technology-specific files (LEF/LIB/RC tables, PDN config, etc.) are shipped in s
 | Package | PDK |
 |---------|-----|
 | `dv-flow-liborfs-nangate45` | NanGate 45 nm open PDK |
+| `dv-flow-liborfs-sky130hd` | SkyWater sky130 high-density cells, plus the OpenRAM `sky130ram` macros (`orfs.sky130hd.SramMacro`) |
 
 A platform package registers the `orfs.<pdk>.Platform` task that emits an `orfsOpenRoadPlatform` FileSet consumed by every stage task.
+
+The PDK data itself is not in the Python package. It comes from the
+[edapack openroad-bin](https://github.com/EDAPack/openroad-bin) release, which
+publishes one `openroad-pdk-<pdk>.tar.gz` per PDK next to the openroad binary
+(taken from the OpenROAD-flow-scripts commit named in the release manifest).
+Add the asset to your project's `ivpm.yaml` alongside `openroad-bin`:
+
+```yaml
+    - name: openroad-pdk-sky130          # or openroad-pdk-nangate45
+      url: https://github.com/EDAPack/openroad-bin
+      src: gh-rls
+      file: openroad-pdk-sky130.tar.gz
+      cache: true
+      prerelease: true
+```
+
+`ivpm update` installs it as `$IVPM_PACKAGES/openroad-pdk-sky130`, which is the
+Platform task's default `pdk_dir` (`${{ env.IVPM_PACKAGES }}/openroad-pdk-<pdk>`).
+Pass `with: {pdk_dir: /some/other/dir}` to point elsewhere. The sky130
+tarball holds `sky130hd`, `sky130hs`, `sky130io` and `sky130ram`; the
+nangate45 tarball is the platform directory itself.
 
 ---
 

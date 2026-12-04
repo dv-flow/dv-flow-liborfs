@@ -14,8 +14,11 @@ package:
   - export: Platform
     desc: nangate45 PDK platform files
     doc: |
-      Emits an orfsOpenRoadPlatform FileSet pointing to the bundled nangate45
-      platform directory. Use as a dependency for any orfs stage task.
+      Emits an orfsOpenRoadPlatform FileSet pointing to the nangate45
+      platform directory of the openroad-pdk-nangate45 package that ivpm
+      installs from the edapack openroad-bin release (default
+      ${{ env.IVPM_PACKAGES }}/openroad-pdk-nangate45). Use as a dependency
+      for any orfs stage task.
 
       Example:
         - name: pdk
@@ -25,4 +28,7 @@ package:
           uses: orfs.Synth
           needs: [pdk, design]
     pytask: dv_flow.liborfs_nangate45.platform.Platform
-    with: {}
+    with:
+      pdk_dir:
+        type: str
+        value: "${{ env.IVPM_PACKAGES }}/openroad-pdk-nangate45"

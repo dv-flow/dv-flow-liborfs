@@ -95,6 +95,7 @@ jobs:
       run: |
         ./packages/python/bin/pip install -e packages/dv-flow-liborfs
         ./packages/python/bin/pip install -e packages/dv-flow-liborfs-nangate45
+        ./packages/python/bin/pip install -e packages/dv-flow-liborfs-sky130hd
 
     - name: Update Version
       shell: bash

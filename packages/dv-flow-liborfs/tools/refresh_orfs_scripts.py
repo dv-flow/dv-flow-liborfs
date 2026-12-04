@@ -1,15 +1,23 @@
 """
-Copies ORFS TCL/Python scripts from the OpenROAD-flow-scripts submodule into
-src/dv_flow/liborfs/share/scripts/ at build/sdist time.
+Refresh the ORFS TCL/Python scripts bundled under
+src/dv_flow/liborfs/share/{scripts,util,platforms/common} from an
+OpenROAD-flow-scripts checkout:
 
-If the submodule is absent (e.g. installing from PyPI), the copy is skipped
-gracefully; tasks fall back to the ORFS_FLOW_HOME env var at runtime.
+    python tools/refresh_orfs_scripts.py --orfs /path/to/OpenROAD-flow-scripts
+
+The bundled copies are tracked in git and are what an installed
+dv-flow-liborfs runs; the repository does not depend on an ORFS checkout
+(PDK data comes from the edapack openroad-bin release, see ivpm.yaml). Some
+bundled scripts carry local fixes (e.g. synth_preamble.tcl's read_slang
+guard and SYNTH_SLANG_ARGS handling), so review `git diff` after a refresh
+before committing it.
 """
 from __future__ import annotations
+import argparse
+import os
 import shutil
+import sys
 from pathlib import Path
-from setuptools.command.build_py import build_py as _build_py
-from setuptools.command.sdist import sdist as _sdist
 
 
 def _project_root() -> Path:
@@ -22,11 +30,8 @@ def _project_root() -> Path:
 
 
 ROOT = _project_root()
-# Source: OpenROAD-flow-scripts submodule (sibling of this package dir)
-FLOW_SRC    = ROOT.parents[0] / "OpenROAD-flow-scripts" / "flow"
-SCRIPTS_SRC = FLOW_SRC / "scripts"
-UTIL_SRC    = FLOW_SRC / "util"
-COMMON_SRC  = FLOW_SRC / "platforms" / "common"
+# Source: set by main() from --orfs / $ORFS_ROOT
+FLOW_SRC = SCRIPTS_SRC = UTIL_SRC = COMMON_SRC = None
 # Destination: bundled inside the installed package
 SHARE_DST   = ROOT / "src" / "dv_flow" / "liborfs" / "share"
 SCRIPTS_DST = SHARE_DST / "scripts"
@@ -39,9 +44,7 @@ UTIL_FILES = ["genElapsedTime.py", "genMetrics.py", "def2stream.py"]
 
 def _copy_scripts() -> None:
     if not SCRIPTS_SRC.is_dir():
-        print(f"[build_orfs_scripts] SKIP: {SCRIPTS_SRC} not found "
-              "(tasks will require ORFS_FLOW_HOME at runtime)")
-        return
+        sys.exit(f"[refresh_orfs_scripts] {SCRIPTS_SRC} not found")
     SCRIPTS_DST.mkdir(parents=True, exist_ok=True)
     count = 0
     for f in SCRIPTS_SRC.iterdir():
@@ -53,7 +56,7 @@ def _copy_scripts() -> None:
             # Make scripts executable; others read-only for user
             dst.chmod(0o755 if f.suffix in {".sh", ".py"} else 0o644)
             count += 1
-    print(f"[build_orfs_scripts] Copied {count} scripts → {SCRIPTS_DST}")
+    print(f"[refresh_orfs_scripts] Copied {count} scripts → {SCRIPTS_DST}")
 
     UTIL_DST.mkdir(parents=True, exist_ok=True)
     for name in UTIL_FILES:
@@ -64,7 +67,7 @@ def _copy_scripts() -> None:
                 dst.chmod(0o644)
             shutil.copy2(src, dst)
             dst.chmod(0o644)
-    print(f"[build_orfs_scripts] Copied util files → {UTIL_DST}")
+    print(f"[refresh_orfs_scripts] Copied util files → {UTIL_DST}")
 
     # Copy platforms/common/ (e.g. lcu_kogge_stone.v for Yosys)
     if COMMON_SRC.is_dir():
@@ -76,19 +79,24 @@ def _copy_scripts() -> None:
                     dst.chmod(0o644)
                 shutil.copy2(f, dst)
                 dst.chmod(0o644)
-        print(f"[build_orfs_scripts] Copied platforms/common → {COMMON_DST}")
+        print(f"[refresh_orfs_scripts] Copied platforms/common → {COMMON_DST}")
 
 
-class BuildPy(_build_py):
-    def run(self):
-        _copy_scripts()
-        super().run()
+def main(argv=None) -> int:
+    global FLOW_SRC, SCRIPTS_SRC, UTIL_SRC, COMMON_SRC
+    ap = argparse.ArgumentParser(description=__doc__.strip().splitlines()[0])
+    ap.add_argument("--orfs", default=os.environ.get("ORFS_ROOT"),
+                    help="OpenROAD-flow-scripts checkout (default: $ORFS_ROOT)")
+    args = ap.parse_args(argv)
+    if not args.orfs:
+        ap.error("--orfs (or $ORFS_ROOT) is required")
+    FLOW_SRC    = Path(args.orfs) / "flow"
+    SCRIPTS_SRC = FLOW_SRC / "scripts"
+    UTIL_SRC    = FLOW_SRC / "util"
+    COMMON_SRC  = FLOW_SRC / "platforms" / "common"
+    _copy_scripts()
+    return 0
 
 
-class Sdist(_sdist):
-    def run(self):
-        _copy_scripts()
-        super().run()
-
-
-__all__ = ["BuildPy", "Sdist"]
+if __name__ == "__main__":
+    sys.exit(main())

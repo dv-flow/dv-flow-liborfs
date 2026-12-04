@@ -19,8 +19,4 @@ liborfs_sky130hd = "dv_flow.liborfs_sky130hd.__ext__"
 include-package-data = true
 
 [tool.setuptools.package-data]
-"dv_flow.liborfs_sky130hd" = ["**/flow.dv", "*.tcl", "share/**/*"]
-
-[tool.setuptools.cmdclass]
-build_py = "build_platform.BuildPy"
-sdist    = "build_platform.Sdist"
+"dv_flow.liborfs_sky130hd" = ["**/flow.dv", "*.tcl"]

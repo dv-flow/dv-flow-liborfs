@@ -45,8 +45,9 @@ def get_scripts_dir(flow_home: str = "") -> str:
     if os.path.isdir(bundled):
         return bundled
     raise RuntimeError(
-        "ORFS scripts not found. Set ORFS_FLOW_HOME env var or install "
-        "dv-flow-liborfs from source with the OpenROAD-flow-scripts submodule."
+        "ORFS scripts not found: dv-flow-liborfs ships them under "
+        "dv_flow/liborfs/share/scripts (refresh with tools/refresh_orfs_scripts.py); "
+        "or set ORFS_FLOW_HOME to an OpenROAD-flow-scripts flow/scripts directory."
     )
 
 # ── Input extraction helpers ──────────────────────────────────────────────────
