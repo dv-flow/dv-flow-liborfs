@@ -1,0 +1,39 @@
+# yaml-language-server: $schema=https://dv-flow.github.io/flow.dv.schema.json
+#****************************************************************************
+#* Standard-cell RAMs on sky130hd from OpenROAD generate_ram
+#*
+#* A 32x64 one-write/one-read RAM, flip-flop and latch storage.
+#* Run:  dfm run rams   -> rundir/<pkg>.ram-<storage>/ram.json (+ lef/lib/v)
+#****************************************************************************
+
+package:
+  name: ram_sky130hd
+  desc: 32x64 1W1R standard-cell RAMs (FF and latch storage) on sky130hd
+
+  imports:
+  - name: orfs
+  - name: orfs.sky130hd
+
+  tasks:
+  - name: pdk
+    uses: orfs.sky130hd.Platform
+
+  - name: ram-ff
+    uses: orfs.GenerateRam
+    needs: [pdk]
+    with:
+      words: 32
+      bits: 64
+      storage: ff
+
+  - name: ram-latch
+    uses: orfs.GenerateRam
+    needs: [pdk]
+    with:
+      words: 32
+      bits: 64
+      storage: latch
+
+  - name: rams
+    uses: std.Null
+    needs: [ram-ff, ram-latch]

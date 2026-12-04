@@ -6,7 +6,9 @@ If the submodule is absent (e.g. installing from PyPI), the copy is skipped;
 the bundled share/ directory must have been included in the sdist.
 """
 from __future__ import annotations
+import os
 import shutil
+import sys
 from pathlib import Path
 from setuptools.command.build_py import build_py as _build_py
 from setuptools.command.sdist import sdist as _sdist
@@ -21,8 +23,23 @@ def _project_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
+def _orfs_platform(name: str) -> Path:
+    """Find ORFS's flow/platforms/<name>: $ORFS_ROOT, then an
+    OpenROAD-flow-scripts checkout next to this package, next to the
+    liborfs repo, or next to the repo in an ivpm packages/ directory."""
+    cands = []
+    if os.environ.get("ORFS_ROOT"):
+        cands.append(Path(os.environ["ORFS_ROOT"]))
+    cands += [p / "OpenROAD-flow-scripts" for p in ROOT.parents[:3]]
+    for c in cands:
+        d = c / "flow" / "platforms" / name
+        if d.is_dir():
+            return d
+    return cands[0] / "flow" / "platforms" / name
+
+
 ROOT = _project_root()
-SRC  = ROOT.parents[0] / "OpenROAD-flow-scripts" / "flow" / "platforms" / "nangate45"
+SRC  = _orfs_platform("nangate45")
 DST  = ROOT / "src" / "dv_flow" / "liborfs_nangate45" / "share" / "nangate45"
 
 
@@ -64,3 +81,10 @@ class Sdist(_sdist):
 
 
 __all__ = ["BuildPy", "Sdist"]
+
+
+if __name__ == "__main__":
+    # Editable installs don't run build_py: `python build_platform.py`
+    # populates share/ in place.
+    _copy_platform()
+    sys.exit(0 if DST.is_dir() else 1)

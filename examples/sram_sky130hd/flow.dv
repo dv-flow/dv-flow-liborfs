@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://dv-flow.github.io/flow.dv.schema.json
+#****************************************************************************
+#* One OpenRAM macro (sky130_sram_1rw1r_44x64_8) behind a 1W1R wrapper,
+#* RTL to Finish on sky130hd.
+#*
+#* Run:  dfm run finish      (power with default activity: dfm run power)
+#****************************************************************************
+
+package:
+  name: sram_sky130hd
+  desc: OpenRAM sky130 macro through the sky130hd OpenROAD flow
+
+  imports:
+  - name: orfs
+  - name: orfs.sky130hd
+
+  tasks:
+  - name: pdk
+    uses: orfs.sky130hd.Platform
+
+  - name: sram
+    uses: orfs.sky130hd.SramMacro
+    with:
+      macro: sky130_sram_1rw1r_44x64_8
+
+  - name: rtl
+    uses: std.FileSet
+    with:
+      type: verilogSource
+      include: "src/sram_wrap.v"
+
+  - name: sdc
+    uses: std.FileSet
+    with:
+      type: sdc
+      include: "src/constraint.sdc"
+
+  - name: design
+    uses: orfs.DesignConfig
+    needs: [rtl, sdc, sram]
+    with:
+      design_name: sram_wrap
+      clock_period_ps: 20000
+
+  - name: synth
+    uses: orfs.Synth
+    needs: [pdk, design]
+
+  - name: synth-report
+    uses: orfs.SynthReport
+    needs: [pdk, design, synth]
+
+  # The macro is 445 x 237 um; 10 um halo.
+  - name: floorplan
+    uses: orfs.Floorplan
+    needs: [pdk, design, synth]
+    with:
+      die_area: "0 0 560 360"
+      core_area: "10 10 550 350"
+      macro_place_halo: "10 10"
+
+  - name: place
+    uses: orfs.Place
+    needs: [pdk, design, floorplan]
+
+  - name: cts
+    uses: orfs.CTS
+    needs: [pdk, design, place]
+
+  - name: grt
+    uses: orfs.GlobalRoute
+    needs: [pdk, design, cts]
+
+  - name: route
+    uses: orfs.Route
+    needs: [pdk, design, grt]
+
+  - name: finish
+    uses: orfs.Finish
+    needs: [pdk, design, route]
+
+  - name: power
+    uses: orfs.Power
+    needs: [pdk, design, finish]

@@ -33,6 +33,16 @@ async def Synth(ctxt, input) -> TaskDataResult:
 
     markers = []
 
+    # ORFS's Makefile writes $(SDC_FILE_CLOCK_PERIOD) from
+    # ABC_CLOCK_PERIOD_IN_PS; synth_preamble.tcl passes it to abc as -D.
+    # Without it abc maps with no delay target.
+    if env.get("ABC_CLOCK_PERIOD_IN_PS"):
+        os.makedirs(env["RESULTS_DIR"], exist_ok=True)
+        period_f = os.path.join(env["RESULTS_DIR"], "clock_period.txt")
+        with open(period_f, "w") as f:
+            f.write(env["ABC_CLOCK_PERIOD_IN_PS"] + "\n")
+        env["SDC_FILE_CLOCK_PERIOD"] = period_f
+
     # Substep 1: canonicalize
     log1 = "1_1_synth_canonicalize.log"
     status = await run_yosys(ctxt, env,

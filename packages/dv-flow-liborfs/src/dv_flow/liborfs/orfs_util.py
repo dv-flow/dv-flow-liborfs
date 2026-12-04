@@ -90,6 +90,12 @@ class DesignConfigData:
     verilog_defines: List[str] = dc.field(default_factory=list)
     synth_hierarchical: bool = False
     num_cores: int = 0
+    additional_lefs: List[str] = dc.field(default_factory=list)
+    additional_libs: List[str] = dc.field(default_factory=list)
+    additional_gds: List[str] = dc.field(default_factory=list)
+    pdn_tcl: str = ""
+    tapcell_tcl: str = ""
+    gds_allow_empty: str = ""
 
 
 def extract_design_config(input) -> DesignConfigData:
@@ -110,6 +116,12 @@ def extract_design_config(input) -> DesignConfigData:
             cfg.num_cores          = int(item.num_cores)
             cfg.verilog_files      = list(item.verilog_files or [])
             cfg.sdc_file           = item.sdc_file or ""
+            cfg.additional_lefs    = list(getattr(item, 'additional_lefs', None) or [])
+            cfg.additional_libs    = list(getattr(item, 'additional_libs', None) or [])
+            cfg.additional_gds     = list(getattr(item, 'additional_gds', None) or [])
+            cfg.pdn_tcl            = getattr(item, 'pdn_tcl', None) or ""
+            cfg.tapcell_tcl        = getattr(item, 'tapcell_tcl', None) or ""
+            cfg.gds_allow_empty    = getattr(item, 'gds_allow_empty', None) or ""
             break
     return cfg
 
@@ -119,7 +131,7 @@ def parse_platform_config(platform_dir: str) -> Dict[str, str]:
     """Parse <platform_dir>/config.mk and resolve values relative to platform_dir.
 
     Handles patterns used by all ORFS platform config.mk files:
-      - VAR = value / VAR := value / VAR ?= value
+      - VAR = value / VAR := value / VAR ?= value / VAR += value
       - $(PLATFORM_DIR)/path  substitution
       - $(sort $(wildcard ...)) and $(wildcard ...)  glob expansion
       - Multi-line values joined with backslash continuation
@@ -157,10 +169,15 @@ def parse_platform_config(platform_dir: str) -> Dict[str, str]:
         line = line.strip()
         if not line or line.startswith('#'):
             continue
-        m = re.match(r'^(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*(?:\?=|:=|=)\s*(.*)', line)
+        m = re.match(r'^(?:export\s+)?([A-Z_][A-Z0-9_]*)\s*(\?=|:=|\+=|=)\s*(.*)', line)
         if m:
-            var, val = m.group(1), m.group(2).strip()
-            result[var] = _resolve(val)
+            var, op, val = m.group(1), m.group(2), m.group(3).strip()
+            if op == "?=" and var in result:
+                continue
+            val = _resolve(val)
+            if op == "+=" and result.get(var):
+                val = (result[var] + " " + val).strip()
+            result[var] = val
 
     return result
 
@@ -235,6 +252,25 @@ def build_env(
         env["SYNTH_HIERARCHICAL"] = "1"
     if design_cfg.num_cores:
         env["NUM_CORES"] = str(design_cfg.num_cores)
+    # Hard macros. The platform config.mk appends $(ADDITIONAL_LIBS) /
+    # $(ADDITIONAL_GDS) to LIB_FILES / GDS_FILES; parse_platform_config
+    # resolved those to empty, so append here.
+    if design_cfg.additional_lefs:
+        env["ADDITIONAL_LEFS"] = " ".join(design_cfg.additional_lefs)
+    if design_cfg.additional_libs:
+        env["ADDITIONAL_LIBS"] = " ".join(design_cfg.additional_libs)
+        env["LIB_FILES"] = " ".join(
+            [env.get("LIB_FILES", "")] + design_cfg.additional_libs).strip()
+    if design_cfg.additional_gds:
+        env["ADDITIONAL_GDS"] = " ".join(design_cfg.additional_gds)
+        env["GDS_FILES"] = " ".join(
+            [env.get("GDS_FILES", "")] + design_cfg.additional_gds).strip()
+    if design_cfg.pdn_tcl:
+        env["PDN_TCL"] = design_cfg.pdn_tcl
+    if design_cfg.tapcell_tcl:
+        env["TAPCELL_TCL"] = design_cfg.tapcell_tcl
+    if design_cfg.gds_allow_empty:
+        env["GDS_ALLOW_EMPTY"] = design_cfg.gds_allow_empty
 
     # Stage-specific overrides (skip zero/empty values that mean "use default")
     for k, v in stage_overrides.items():

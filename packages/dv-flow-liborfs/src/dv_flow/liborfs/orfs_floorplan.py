@@ -43,6 +43,8 @@ async def Floorplan(ctxt, input) -> TaskDataResult:
         stage_overrides["CORE_AREA"]         = p.core_area
     if p.pdn_tcl:
         stage_overrides["PDN_TCL"]           = p.pdn_tcl
+    if p.macro_place_halo:
+        stage_overrides["MACRO_PLACE_HALO"]  = p.macro_place_halo
 
     env = build_env(platform_dir, design_cfg, stage_overrides,
                     input.rundir, scripts_dir)

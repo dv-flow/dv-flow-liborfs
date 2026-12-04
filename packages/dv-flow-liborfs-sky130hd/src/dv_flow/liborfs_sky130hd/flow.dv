@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://dv-flow.github.io/flow.dv.schema.json
+#****************************************************************************
+#* flow.dv — sky130hd PDK platform for dv-flow-liborfs
+#****************************************************************************
+
+package:
+  name: orfs.sky130hd
+  desc: SkyWater sky130 high-density open PDK platform for dv-flow-liborfs
+
+  imports:
+  - name: orfs
+
+  tasks:
+  - export: Platform
+    desc: sky130hd PDK platform files
+    doc: |
+      Emits an orfsOpenRoadPlatform FileSet pointing to the bundled sky130hd
+      platform directory. Use as a dependency for any orfs stage task.
+
+      Example:
+        - name: pdk
+          uses: orfs.sky130hd.Platform
+
+        - name: synth
+          uses: orfs.Synth
+          needs: [pdk, design]
+    pytask: dv_flow.liborfs_sky130hd.platform.Platform
+    with: {}
+
+  - export: SramMacro
+    desc: One pre-built OpenRAM SRAM macro (ORFS sky130ram)
+    doc: |
+      Emits orfsMacro (lef, lib, gds, and a PDN script that powers the
+      macro) for orfs.DesignConfig, and the behavioral model as
+      verilogSimModel. Macros: sky130_sram_1rw1r_{44x64,80x64,64x256,128x256}_8
+      (1 RW + 1 R port, 8-bit write mask, TT 1.8 V 25 C).
+
+      Example:
+        - name: sram
+          uses: orfs.sky130hd.SramMacro
+          with: {macro: sky130_sram_1rw1r_44x64_8}
+        - name: design
+          uses: orfs.DesignConfig
+          needs: [rtl, sdc, sram]
+    pytask: dv_flow.liborfs_sky130hd.sram_macro.SramMacro
+    with:
+      macro:
+        type: str
+        value: sky130_sram_1rw1r_44x64_8

@@ -1,0 +1,43 @@
+size,words,bits,kind,status,inst_um2,inst_um2_per_bit,macro_um2,stdcell_um2,die_um2,wns_ns,vcd_total_mw,vcd_macro_mw,vcd_leak_uw,vcd_pins,ram_block_um2,ram_read_ps,ram_leak_uw,ram_default_mw,macro,unused_bits,synth_area_um2,synth_area_um2_per_bit,synth_ff,note
+16x8,16,8,ff,ok,6386.1,49.89,0,6386.1,14137.2,14.073,0.8096,0.0,0.0021,308,,,,,,,,,,
+16x8,16,8,gff,ok,6562.5,51.27,5615.4,947.2,45600,14.582,0.1299,0.0,0.0002,88,5615.4,1254.4,0.002,0.2449,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x8,16,8,glatch,ok,5846.9,45.68,4934.7,912.1,41800,14.7,0.1248,0.0,0.0002,86,4934.7,1254.4,0.0019,0.1704,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x8,16,8,sram,ok,107167,837.24,105707,1460.2,201600,4.639,2.1562,2.0747,3.9983,208,,,,,sky130_sram_1rw1r_44x64_8,2688,,,,SRAM timing/power: uncalibrated generator .lib
+16x32,16,32,ff,ok,23266.1,45.44,0,23266.1,51963.5,13.691,2.8018,0.0,0.0073,1172,,,,,,,,,,
+16x32,16,32,gff,ok,20654.8,40.34,18377.6,2277.2,96900,14.229,0.2552,0.0,0.0005,267,18377.6,1848.3,0.0065,0.6444,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x32,16,32,glatch,ok,17825.8,34.82,15655,2170.8,85500,14.235,0.2556,0.0,0.0005,270,15655.0,1848.3,0.0063,0.3457,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x32,16,32,sram,ok,107779,210.51,105707,2072.0,201600,4.058,2.3742,2.1393,3.9986,304,,,,,sky130_sram_1rw1r_44x64_8,2304,,,,SRAM timing/power: uncalibrated generator .lib
+16x64,16,64,ff,ok,47060.1,45.96,0,47060.1,104966,12.827,5.6818,0.0,0.0151,2325,,,,,,,,,,
+16x64,16,64,gff,ok,39795.7,38.86,35393.9,4401.7,167200,13.297,0.5434,0.0,0.001,561,35393.9,2635.3,0.0126,1.1797,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x64,16,64,glatch,ok,33876.2,33.08,29948.7,3927.5,144400,13.658,0.4868,0.0,0.0009,501,29948.7,2635.3,0.0121,0.5795,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+16x64,16,64,sram,ok,185758,181.4,181971,3787.4,313200,3.647,4.0998,3.4997,6.7455,544,,,,,sky130_sram_1rw1r_80x64_8,4096,,,,SRAM timing/power: uncalibrated generator .lib
+64x8,64,8,ff,ok,22908.2,44.74,0,22908.2,50021.6,13.041,2.684,0.0,0.0073,1084,,,,,,,,,,
+64x8,64,8,gff,ok,24242,47.35,23097.2,1144.8,80000,12.366,0.1822,0.0,0.0002,99,23097.2,3167.4,0.0084,0.7623,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x8,64,8,glatch,ok,21610.7,42.21,20494.7,1116.1,73600,12.391,0.1809,0.0,0.0002,99,20494.7,3167.4,0.0081,0.5794,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x8,64,8,sram,ok,107164,209.3,105707,1457.7,201600,4.611,2.1597,2.0747,3.9983,216,,,,,sky130_sram_1rw1r_44x64_8,2304,,,,SRAM timing/power: uncalibrated generator .lib
+64x32,64,32,ff,ok,86848.3,42.41,0,86848.3,190462,12.731,9.8066,0.0,0.0277,4255,,,,,,,,,,
+64x32,64,32,gff,ok,74398.9,36.33,71894,2504.9,166400,11.983,0.3297,0.0,0.0005,266,71894.0,3778.0,0.0266,1.7235,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x32,64,32,glatch,ok,63845,31.17,61484,2361.0,147200,11.984,0.3296,0.0,0.0005,266,61484.0,3778.0,0.0255,0.9905,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x32,64,32,sram,ok,107764,52.62,105707,2057.0,201600,4.093,2.3894,2.1492,3.9986,312,,,,,sky130_sram_1rw1r_44x64_8,768,,,,SRAM timing/power: uncalibrated generator .lib
+64x64,64,64,ff,ok,172193,42.04,0,172193,377082,12.318,19.7699,0.0,0.0551,8484,,,,,,,,,,
+64x64,64,64,gff,ok,141322,34.5,136956,4365.4,284800,11.392,0.567,0.0,0.001,490,136956.4,4587.9,0.0509,3.0089,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x64,64,64,glatch,ok,120262,29.36,116136,4125.2,246400,11.381,0.5688,0.0,0.001,491,116136.4,4587.9,0.0488,1.539,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+64x64,64,64,sram,ok,185698,45.34,181971,3727.3,313200,3.559,4.1033,3.5,6.7455,552,,,,,sky130_sram_1rw1r_80x64_8,1024,,,,SRAM timing/power: uncalibrated generator .lib
+256x8,256,8,ff,ok,90996,44.43,0,90996,196395,11.134,10.2755,0.0,0.0284,4167,,,,,,,,,,
+256x8,256,8,gff,ok,100471,49.06,98396.9,2074.5,218400,5.084,0.4666,0.0,0.0003,113,98396.9,10092.9,0.0354,2.9263,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x8,256,8,glatch,ok,90132.7,44.01,88107,2025.7,201600,5.053,0.4698,0.0,0.0003,114,88107.0,10092.9,0.0343,2.3432,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x8,256,8,sram,ok,422272,206.19,419463,2808.9,614800,3.89,9.2988,9.1437,20.0785,290,,,,,sky130_sram_1rw1r_64x256_8,14336,,,,SRAM timing/power: uncalibrated generator .lib
+256x32,256,32,ff,tier A (post-synthesis only),,,,,,,,,,,,,,,,,300270.0,36.65,8224,
+256x32,256,32,gff,ok,294436,35.94,291332,3104.2,445200,4.573,0.5748,0.0,0.0006,278,291331.9,10769.7,0.1083,6.3394,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x32,256,32,glatch,ok,253174,30.91,250172,3001.6,394800,4.57,0.5923,0.0,0.0006,278,250172.4,10769.7,0.1041,4.0042,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x32,256,32,sram,ok,422976,51.63,419463,3513.4,614800,3.749,9.4386,9.1437,20.0788,386,,,,,sky130_sram_1rw1r_64x256_8,8192,,,,SRAM timing/power: uncalibrated generator .lib
+256x64,256,64,ff,tier A (post-synthesis only),,,,,,,,,,,,,,,,,593482.0,36.22,16448,
+256x64,256,64,gff,ok,553550,33.79,548579,4971.0,756000,3.886,0.8193,0.0,0.001,503,548578.6,11671.6,0.2056,10.8975,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x64,256,64,glatch,ok,471064,28.75,466260,4804.6,655200,3.879,0.8337,0.0,0.001,502,466259.7,11671.6,0.1972,6.2192,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+256x64,256,64,sram,ok,424954,25.94,419463,5491.5,614800,2.932,10.2797,9.4615,20.08,515,,,,,sky130_sram_1rw1r_64x256_8,0,,,,SRAM timing/power: uncalibrated generator .lib
+1024x8,1024,8,ff,tier A (post-synthesis only),,,,,,,,,,,,,,,,,313332.0,38.25,8200,
+1024x8,1024,8,gff,Place RSZ-0090: RAM we pin 1.74 pF; block metrics from ram.json only,,,,,,,,,,,418088.5,37103.7,0.1496,12.9812,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+1024x8,1024,8,glatch,Place RSZ-0090: RAM we pin load too high; block metrics from ram.json only,,,,,,,,,,,377049.1,37103.7,0.1454,11.3336,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+1024x32,1024,32,ff,tier A (post-synthesis only),,,,,,,,,,,,,,,,,1199354.0,36.6,32800,
+1024x32,1024,32,gff,Place RSZ-0090: RAM we pin load too high; block metrics from ram.json only,,,,,,,,,,,1187576.5,38045.4,0.4416,29.7944,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"
+1024x32,1024,32,glatch,Place RSZ-0090: RAM we pin load too high; block metrics from ram.json only,,,,,,,,,,,1023419.0,38045.4,0.4244,23.2046,,,,,,"gen-ram macro has no power in the VCD run (vcd_macro_mw = 0); ram_default_mw: default activity, generate_ram"

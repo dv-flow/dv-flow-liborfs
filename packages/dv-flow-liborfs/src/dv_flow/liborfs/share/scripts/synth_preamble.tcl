@@ -44,7 +44,14 @@ proc read_design_sources { } {
   }
 
   if { [env_var_equals SYNTH_HDL_FRONTEND slang] } {
-    plugin -i slang
+    # read_slang is built into Yosys >= 0.67, which vendors the frontend
+    # under frontends/slang (edapack yosys-bin ships it this way). Older
+    # Yosys needs the same code loaded as an out-of-tree plugin; `plugin -i`
+    # finds it on YOSYS_PLUGIN_PATH. The guard makes this a no-op on a Yosys
+    # that has the frontend built in.
+    if { [info commands read_slang] eq "" } {
+      plugin -i slang
+    }
 
     set slang_args [list \
       -D SYNTHESIS --keep-hierarchy --compat=vcs --ignore-assertions --top $::env(DESIGN_NAME) \
@@ -72,8 +79,10 @@ proc read_design_sources { } {
       }
     }
 
-    # Add user arguments
-    lappend slang_args {*}$::env(SYNTH_SLANG_ARGS)
+    # Add user arguments. ORFS's Makefile exports every variables.yaml
+    # default, even an empty one; liborfs's build_env only exports the
+    # non-empty ones, so SYNTH_SLANG_ARGS may be unset here.
+    lappend slang_args {*}[env_var_or_empty SYNTH_SLANG_ARGS]
 
     yosys read_slang {*}$slang_args
 

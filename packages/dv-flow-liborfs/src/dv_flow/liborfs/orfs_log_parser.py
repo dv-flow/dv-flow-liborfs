@@ -36,7 +36,7 @@ def parse_log(log_path: str, notify=None):
                         mk = TaskMarker(
                             severity=severity,
                             msg=m.group(1).strip(),
-                            loc=TaskMarkerLoc(file=log_path, line=lineno),
+                            loc=TaskMarkerLoc(path=log_path, line=lineno),
                         )
                         markers.append(mk)
                         if notify:

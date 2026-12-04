@@ -51,6 +51,30 @@ package:
         type: str
         value: ""
         doc: Resolved absolute path to SDC constraints file (populated by DesignConfig task)
+      additional_lefs:
+        type: list
+        value: []
+        doc: Hard-macro LEFs from orfsMacro FileSets (ADDITIONAL_LEFS)
+      additional_libs:
+        type: list
+        value: []
+        doc: Hard-macro liberty files from orfsMacro FileSets (ADDITIONAL_LIBS, appended to LIB_FILES)
+      additional_gds:
+        type: list
+        value: []
+        doc: Hard-macro GDS from orfsMacro FileSets (ADDITIONAL_GDS, appended to GDS_FILES)
+      pdn_tcl:
+        type: str
+        value: ""
+        doc: PDN script carried by an orfsMacro FileSet (PDN_TCL; Floorplan's pdn_tcl wins)
+      tapcell_tcl:
+        type: str
+        value: ""
+        doc: Tapcell script (file name contains "tapcell") carried by an orfsMacro FileSet (TAPCELL_TCL)
+      gds_allow_empty:
+        type: str
+        value: ""
+        doc: Regex of macro names with no GDS (GDS_ALLOW_EMPTY, read at Finish)
 
   tasks:
   # ── Design configuration ─────────────────────────────────────────────────
@@ -73,6 +97,7 @@ package:
     - filetype: verilogSource
     - filetype: systemVerilogSource
     - filetype: sdc
+    - filetype: orfsMacro
     with:
       design_name:
         type: str
@@ -102,6 +127,12 @@ package:
         type: int
         value: 0
         doc: CPU cores for parallel steps; 0 = autodetect (NUM_CORES)
+      gds_allow_empty:
+        type: str
+        value: ""
+        doc: |
+          Regular expression of macro names that have no GDS (GDS_ALLOW_EMPTY);
+          e.g. the name of an orfs.GenerateRam macro. Finish then merges without them.
 
   # ── Synthesis ─────────────────────────────────────────────────────────────
   - export: Synth
@@ -133,6 +164,127 @@ package:
         type: int
         value: 4096
         doc: Max bits for memory synthesis (SYNTH_MEMORY_MAX_BITS)
+
+  # ── Post-synthesis QoR report ─────────────────────────────────────────────
+  - export: SynthReport
+    desc: Post-synthesis area, cell/FF count and WNS/TNS at the design clock
+    doc: |
+      Loads results/1_synth.odb + 1_synth.sdc in OpenROAD (OpenSTA, ideal
+      clocks, no parasitics) and writes qor.json (cell_area_um2, cell_count,
+      ff_count, wns_ps, tns_ps, achieved_period_ps, tool versions, liberty).
+      Emits an orfsQoR FileSet pointing to <rundir>/qor.json.
+    pytask: dv_flow.liborfs.orfs_synth_report.SynthReport
+    consumes:
+    - filetype: orfsOpenRoadPlatform
+    - type: orfs.DesignConfig
+    - filetype: orfsODB
+    with:
+      flow_home:
+        type: str
+        value: ""
+
+  - export: Power
+    desc: Power report (internal/switching/leakage), VCD-driven or default activity
+    doc: |
+      Loads the upstream stage's results (after Finish: 6_final.odb, 6_1_fill.sdc
+      and 6_final.spef; otherwise that stage's odb/sdc, no parasitics), reads a
+      VCD if given (param vcd, or an input FileSet of filetype vcd) with
+      read_vcd -scope <vcd_scope>, runs report_power and writes power.json.
+      The bench clock should run at the SDC period (OpenSTA derives toggle
+      rates from VCD time). Emits an orfsPower FileSet.
+    pytask: dv_flow.liborfs.orfs_power.Power
+    consumes:
+    - filetype: orfsOpenRoadPlatform
+    - type: orfs.DesignConfig
+    - filetype: orfsODB
+    - filetype: vcd
+    with:
+      flow_home:
+        type: str
+        value: ""
+      vcd:
+        type: str
+        value: ""
+      vcd_scope:
+        type: str
+        value: ""
+
+  - export: Compare
+    desc: Rows' qor.json/power.json -> compare.json/.md/.csv (table and curve)
+    doc: |
+      Merges orfsQoR and orfsPower inputs into one row per (name, clock target),
+      adds fmax, throughput and area-time (when cycles_per_block is given), and
+      deltas against the reference row at the same (else nearest) clock; deltas
+      under noise_pct are marked. Rows whose platform, liberty, tools or
+      settings differ from the reference's are flagged. rows: list of maps
+      {task, name, role: reference|variant, cycles_per_block, source_lines},
+      task matching the input FileSet's producing task. Emits orfsCompare.
+    pytask: dv_flow.liborfs.orfs_compare.Compare
+    consumes:
+    - filetype: orfsQoR
+    - filetype: orfsPower
+    with:
+      rows:
+        type: list
+        value: []
+      noise_pct:
+        type: float
+        value: 5.0
+
+  - export: GenerateRam
+    desc: Standard-cell RAM from OpenROAD generate_ram (FF or latch storage)
+    doc: |
+      Builds a placed and routed words x bits RAM from the platform's cells
+      (w_ports write, r_ports asynchronous read ports) and writes <name>.lef,
+      <name>.lib (write_timing_model at clock_period_ps, no parasitics), <name>.v
+      (gate netlist), <name>_beh.v (behavioral), <name>.def/.odb and ram.json
+      (die/logic area, cells, read access, write setup, leakage). Needs only the
+      platform. Layers default to sky130's. Emits orfsMacro (lef, lib),
+      verilogSimModel (behavioral; for benches, not synthesis) and orfsRam
+      (ram.json) FileSets. It has no GDS: set DesignConfig gds_allow_empty.
+    pytask: dv_flow.liborfs.orfs_generate_ram.GenerateRam
+    consumes:
+    - filetype: orfsOpenRoadPlatform
+    with:
+      words:
+        type: int
+        value: 32
+      bits:
+        type: int
+        value: 64
+      w_ports:
+        type: int
+        value: 1
+      r_ports:
+        type: int
+        value: 1
+      storage:
+        type: str
+        value: "ff"
+        doc: ff | latch
+      storage_cell:
+        type: str
+        value: ""
+        doc: Storage cell master; empty = the platform's default for storage
+      name:
+        type: str
+        value: ""
+        doc: Block name; empty = ram<words>x<bits>_<w>w<r>r_<storage>
+      clock_period_ps:
+        type: int
+        value: 5000
+      max_tap_dist:
+        type: int
+        value: 15
+      routing_layer:
+        type: str
+        value: ""
+      ver_layer:
+        type: str
+        value: ""
+      hor_layer:
+        type: str
+        value: ""
 
   # ── Floorplan ─────────────────────────────────────────────────────────────
   - export: Floorplan
@@ -176,6 +328,10 @@ package:
         type: str
         value: ""
         doc: Override PDN TCL script path; empty = use platform default
+      macro_place_halo:
+        type: str
+        value: ""
+        doc: Halo "x y" in microns around hard macros (MACRO_PLACE_HALO); empty = platform default
 
   # ── Placement ─────────────────────────────────────────────────────────────
   - export: Place

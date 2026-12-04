@@ -1,0 +1,5 @@
+# share/ (sky130hd cells + sky130ram OpenRAM macros, ~220 MB with a 99 MB
+# LEF) is copied from OpenROAD-flow-scripts by build_platform.py at build
+# time, or by `python src/build_platform.py` for an editable install.
+src/dv_flow/liborfs_sky130hd/share/
+*.egg-info/
